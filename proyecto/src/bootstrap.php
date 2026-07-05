@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controllers\HomeController;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\ServerRequest;
 use GuzzleHttp\Psr7\Utils;
@@ -26,16 +27,11 @@ $page = match($path) {
 $router = new Router();
 
 $router->map('GET', '/', function() {
-    ob_start();
-    require_once dirname(__DIR__) ."/Home.php";
+    require_once dirname(__DIR__) ."/src/Controllers/HomeController.php";
 
-    $content = ob_get_clean();
-    $stream = Utils::streamFor($content);
-    $response = new Response();
-    $response = $response->withStatus(418)
-                    ->withHeader("X-Powered-By", "PHP")
-                    ->withBody($stream);
-    return $response;
+    $controller = new HomeController();
+    return $controller->index();
+
 });
 
 
