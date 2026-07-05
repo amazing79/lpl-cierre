@@ -2,80 +2,34 @@
 
 declare(strict_types=1);
 
-use App\Controllers\HomeController;
-use GuzzleHttp\Psr7\Response;
+use App\Controllers\Error404Controller;
 use GuzzleHttp\Psr7\ServerRequest;
-use GuzzleHttp\Psr7\Utils;
 use HttpSoft\Emitter\SapiEmitter;
 use League\Route\Http\Exception\NotFoundException;
 use League\Route\Router;
+use App\Controllers\HomeController;
+use App\Controllers\ProductController;
 
 ini_set("display_errors", 1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 $request = ServerRequest::fromGlobals();
-/*
-$path = $request->getUri()->getPath();
-$page = match($path) {
-    "/" => "Home",
-    "/products" => "Productos",
-    "/products/show" => "Product",
-    default => "404"
-};
-*/
+
 $router = new Router();
-
-$router->map('GET', '/', function() {
-    require_once dirname(__DIR__) ."/src/Controllers/HomeController.php";
-
-    $controller = new HomeController();
-    return $controller->index();
-
-});
-
-
-$router->get( '/products', function() {
-     ob_start();
-    require_once dirname(__DIR__) ."/Productos.php";
-
-    $content = ob_get_clean();
-    $stream = Utils::streamFor($content);
-    $response = new Response();
-    $response = $response->withStatus(418)
-                    ->withHeader("X-Powered-By", "PHP")
-                    ->withBody($stream);
-    return $response;
-});
-
-$router->get('/products/{id:number}', function ($request, $args) {
-     ob_start();
-    require_once dirname(__DIR__) ."/Product.php";
-
-    $content = ob_get_clean();
-    $stream = Utils::streamFor($content);
-    $response = new Response();
-    $response = $response->withStatus(418)
-                    ->withHeader("X-Powered-By", "PHP")
-                    ->withBody($stream);
-    return $response;
-});
+//Forma mas comun, indicar valores como array clase, y metodo
+$router->get('/', [HomeController::class, "index"]);
+//otra forma que se puede ver en otros frameworks
+$router->get( '/products', "App\Controllers\ProductController::index");
+$router->get('/products/{id:number}', [ProductController::class, "show"]);
 
 try {
     $response = $router->dispatch($request);
-    $emitter = new SapiEmitter();
-    $emitter->emit($response);
-
 } catch(NotFoundException $e) {
-     ob_start();
-    require_once dirname(__DIR__) ."/404.php";
-
-    $content = ob_get_clean();
-    $stream = Utils::streamFor($content);
-    $response = new Response();
-    $response = $response->withStatus(418)
-                    ->withHeader("X-Powered-By", "PHP")
-                    ->withBody($stream);
+    $controller = new Error404Controller();
+    $response = $controller->index();
+  
+} finally{
     $emitter = new SapiEmitter();
     $emitter->emit($response);
 }

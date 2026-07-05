@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Página no encontrada</title>
+    <title>404 - Página no encontrada</title>  
+    <base href="http://localhost:8080">
     <style>
         body {
             background: #1e1e2f;
